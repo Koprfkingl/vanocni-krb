@@ -17,7 +17,7 @@ button[aria-pressed=true]{background:#97392b}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
 <style>
-#scene{position:fixed;inset:0;background:var(--deep) url(still.jpg) center/cover}
+#scene{position:fixed;inset:0;background:var(--deep) url(still.jpg?v=2) center/cover}
 #scene canvas{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity 1.2s}
 #scene.on canvas{opacity:1}
 .idle{cursor:none}
@@ -67,7 +67,7 @@ label{display:flex;align-items:center;gap:8px}input{accent-color:var(--gold);wid
 <dialog id="qr" aria-labelledby="qrt"><h2 id="qrt">Propojit mobil</h2><div id="qrs"></div><p>Naskenujte kód fotoaparátem v mobilu. Stačí jednou, pak si stránku uložte.</p><a id="qra"></a><br><button id="qrx">Zavřít</button></dialog>
 
 <style>
-#remote{display:none;position:fixed;inset:0;overflow:auto;background:linear-gradient(#150b08b0,#150b08f0 70%),#150b08 url(still.jpg) 42% center/cover;padding:24px 20px max(24px,env(safe-area-inset-bottom));text-align:center}
+#remote{display:none;position:fixed;inset:0;overflow:auto;background:linear-gradient(#150b08b0,#150b08f0 70%),#150b08 url(still.jpg?v=2) 42% center/cover;padding:24px 20px max(24px,env(safe-area-inset-bottom));text-align:center}
 .remote #remote{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px}
 #remote h2{font:34px/1.05 "Berkshire Swash",Georgia,serif;margin:0}
 #big{width:min(64vw,270px);aspect-ratio:1;border-radius:50%;background:#6d2a20;box-shadow:0 0 0 8px #f6c65b,0 18px 50px #000a;padding:0;display:grid;place-items:center}
@@ -156,22 +156,22 @@ function setup(){gl=cv.getContext('webgl',{alpha:false,antialias:false,powerPref
  for(const n of ['view','t','A','FA','FB','TR','G','SKY','spark'])U[n]=gl.getUniformLocation(P,n);
  ['amb','fa','fb','tr','sk','gi','ma','vi'].forEach((n,i)=>gl.uniform1i(gl.getUniformLocation(P,n),i));
  pics.forEach((p,i)=>mk(i,p));tex.v=mk(7);ready=true;size();return true}
-function size(){if(!gl)return;const W=innerWidth,H=innerHeight,k=Math.min(Math.min(devicePixelRatio||1,2),1920/Math.max(W,H*16/9))*q;cv.width=Math.max(2,W*k);cv.height=Math.max(2,H*k);
+function size(){if(!gl)return;const W=innerWidth,H=innerHeight,k=Math.min(Math.min(devicePixelRatio||1,2),2560/Math.max(W,H*16/9))*q;cv.width=Math.max(2,W*k);cv.height=Math.max(2,H*k);
  const a=W/H,A=16/9;let vw,vh;if(a>=A){vw=1;vh=A/a}else if(a>=1){vh=1;vw=a/A}else{vw=Math.max(.56,a/A);vh=vw*A/a}
  const x=vw===1?0:Math.min(1-vw,Math.max(0,(a<1?.665:.55)-vw/2)),y=vh<=1?(1-vh)*.72:(1-vh)*.45;U.r=[x,y,vw,vh]}
 addEventListener('resize',size);
-const SKYS=[[0,.020,.030,.058],[6.4,.03,.05,.11],[7.3,.30,.30,.45],[8.6,.75,.80,.92],[14.2,.80,.80,.85],[15.6,.50,.38,.42],[16.6,.09,.11,.23],[18,.020,.030,.058],[24,.020,.030,.058]];
-let sky=[.02,.03,.058],day=0;function skyNow(){const d=new Date(),h=d.getHours()+d.getMinutes()/60,i=SKYS.findIndex((k,i)=>h<SKYS[i+1][0]),a=SKYS[i],b=SKYS[i+1],f=(h-a[0])/(b[0]-a[0]);sky=[1,2,3].map(j=>a[j]+(b[j]-a[j])*f);day=sky[1]/.8}skyNow();setInterval(skyNow,60000);
+const SKYS=[[0,.032,.041,.068],[6.4,.03,.05,.11],[7.3,.30,.30,.45],[8.6,.75,.80,.92],[14.2,.80,.80,.85],[15.6,.50,.38,.42],[16.6,.09,.11,.23],[18,.032,.041,.068],[24,.032,.041,.068]];
+let sky=[.032,.041,.068],day=0;function skyNow(){const d=new Date(),h=d.getHours()+d.getMinutes()/60,i=SKYS.findIndex((k,i)=>h<SKYS[i+1][0]),a=SKYS[i],b=SKYS[i+1],f=(h-a[0])/(b[0]-a[0]);sky=[1,2,3].map(j=>a[j]+(b[j]-a[j])*f);day=sky[1]/.8}skyNow();setInterval(skyNow,60000);
 const wob=(t,s)=>Math.sin(t*1.7+s)*.30+Math.sin(t*4.1+s*2.3)*.26+Math.sin(t*7.7+s*4.1)*.2+Math.sin(t*13.3+s*.7)*.14;
-let last=0,slow=0,tr=.85,lastV=-1;
+let last=0,slow=0,tr=1.05,lastV=-1;
 function frame(ts){raf=requestAnimationFrame(frame);if(!ready||remote||ts-last<31)return;const dt=Math.min(.2,(ts-last)/1000);
  if(last&&ts-last<400){slow=slow*.97+(ts-last)*.03;if(slow>62&&q>.5){q*=.75;slow=33;size()}}last=ts;
- const t=ts/1000%3600;gifts+=((giftsOn?1:0)-gifts)*Math.min(1,dt*1.1);tr+=((ringing?1.6+.25*Math.sin(t*4):.85)-tr)*Math.min(1,dt*3);
+ const t=ts/1000%3600;gifts+=((giftsOn?1:0)-gifts)*Math.min(1,dt*1.1);tr+=((ringing?1.9+.25*Math.sin(t*4):1.05)-tr)*Math.min(1,dt*3);
  if(video&&video.readyState>=2&&video.currentTime!==lastV){lastV=video.currentTime;gl.activeTexture(gl.TEXTURE7);gl.bindTexture(gl.TEXTURE_2D,tex.v);try{gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,video)}catch{}}
  gl.viewport(0,0,cv.width,cv.height);gl.uniform4f(U.view,...U.r);gl.uniform1f(U.t,still?1:t);const am=still?0:.16;
- gl.uniform1f(U.A,.5+.45*day);gl.uniform1f(U.FA,.72+am*wob(t,0));gl.uniform1f(U.FB,.72+am*wob(t,5));gl.uniform1f(U.TR,tr);gl.uniform1f(U.G,gifts<.002?0:gifts);gl.uniform3f(U.SKY,...sky);gl.uniform1f(U.spark,still?0:1);
+ gl.uniform1f(U.A,.6+.4*day);gl.uniform1f(U.FA,.72+am*wob(t,0));gl.uniform1f(U.FB,.72+am*wob(t,5));gl.uniform1f(U.TR,tr);gl.uniform1f(U.G,gifts<.002?0:gifts);gl.uniform3f(U.SKY,...sky);gl.uniform1f(U.spark,still?0:1);
  gl.drawArrays(gl.TRIANGLES,0,3);$('scene').classList.add('on')}
-async function start(){if(pics)return;pics=[];try{pics=await Promise.all([...NAMES.map(n=>n+'.jpg'),'mask.png'].map(img))}catch{return}
+async function start(){if(pics)return;pics=[];try{pics=await Promise.all([...NAMES.map(n=>n+'.jpg?v=2'),'mask.png?v=2'].map(img))}catch{return}
  if(!setup())return;raf=requestAnimationFrame(frame);
  // video se načte celé, aby smyčka běžela celý den bez sítě
  video=document.createElement('video');Object.assign(video,{muted:true,loop:true,playsInline:true});const f=video.canPlayType('video/mp4; codecs="avc1.64001f"')?'fire.mp4':'fire.webm';
