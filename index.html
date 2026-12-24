@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="cs"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vánoční krb</title>
+<meta name="claude:search" content="Fotorealistický vánoční krb na celou obrazovku a celý den: hořící oheň s praskáním, rozsvícený stromeček, sníh za oknem a devatenáct tichých koled. Zvoneček spuštěný z mobilu svolá děti ke stromečku a objeví se dárky. Christmas fireplace, yule log, ambient screensaver s dálkovým ovládáním.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Berkshire+Swash&family=Nunito+Sans:wght@400;700&display=swap">
+<style>
+:root{color-scheme:dark;--ink:#fff1d8;--gold:#f6c65b;--deep:#150b08}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--deep);color:var(--ink);font:16px/1.4 "Nunito Sans",system-ui,sans-serif;overflow:hidden}
+button,select{font:inherit;color:var(--ink);background:#4a2a20;border:0;border-radius:12px;min-height:44px;padding:0 14px;cursor:pointer}
+button:hover,select:hover{background:#643a29}
+button[aria-pressed=true]{background:#97392b}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+#scene{position:fixed;inset:0;background:var(--deep) url(still.jpg) center/cover}
+#scene canvas{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity 1.2s}
+#scene.on canvas{opacity:1}
+.idle{cursor:none}
+</style>
+<main id="scene" role="img" aria-label="Pokoj s hořícím kamenným krbem, stromečkem a oknem do zasněžené krajiny"><canvas id="c"></canvas></main>
+
+<style>
+#call{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;text-align:center;padding:16px;opacity:0;pointer-events:none;transition:opacity 1.2s;background:radial-gradient(circle,#150b08d8,#150b0880 26%,#0000 50%)}
+.ring #call{opacity:1;pointer-events:auto;cursor:pointer}
+#call svg{width:clamp(110px,18vmin,200px);transform-origin:50% 6%}
+.ring #call svg{animation:swing .52s ease-in-out infinite alternate}
+@keyframes swing{from{transform:rotate(-24deg)}to{transform:rotate(24deg)}}
+#call p{margin:0;font:clamp(38px,8vmin,96px)/1.1 "Berkshire Swash",Georgia,serif;text-shadow:0 3px 18px #000a}
+#call p+p{font-size:clamp(24px,4.4vmin,52px);color:var(--gold);margin-top:8px}
+</style>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="bell" viewBox="0 0 100 110"><circle cx="50" cy="96" r="9" fill="#8a5312"/><path d="M44 4h12v14H44z" fill="#8f2430"/><path d="M50 14c-24 0-27 22-29 42-1 14-6 22-13 30h84c-7-8-12-16-13-30-2-20-5-42-29-42z" fill="#e8a93a"/><path d="M50 14c24 0 27 22 29 42 1 14 6 22 13 30H62c6-24 4-62-12-72z" fill="#b87420"/><path d="M36 28c-7 10-6 32-11 48h8c5-16 3-36 9-50z" fill="#fff0b5"/><rect x="5" y="82" width="90" height="9" rx="4.500" fill="#f8cf6c"/></symbol></svg>
+<div id="call" role="status"><svg viewBox="0 0 100 110" aria-hidden="true"><use href="#bell"/></svg><p id="c1"></p><p id="c2"></p></div>
+
+<style>
+#bar{position:fixed;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);width:max-content;max-width:min(1180px,calc(100% - 24px));display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px;padding:8px 12px;background:#1a0e0ae8;border-radius:20px;transition:opacity .6s}
+.idle #bar:not(:focus-within){opacity:0;pointer-events:none}
+.remote #bar,.remote #call{display:none}
+h1{font:24px/1 "Berkshire Swash",Georgia,serif;margin:0 8px 0 4px}
+#bar button,#bar select{padding:0 11px}
+label{display:flex;align-items:center;gap:8px}input{accent-color:var(--gold);width:96px;height:44px}
+#bar p{flex-basis:100%;text-align:center;font-size:14px;margin:0}
+#bar p:empty{display:none}
+#bar .cr{font-size:13px;color:#cdb497}
+#bar a{color:inherit}
+</style>
+<div id="bar" role="group" aria-label="Ovládání">
+<h1>Vánoční krb</h1>
+<button id="crackle" aria-pressed="false">Praskání ohně</button>
+<button id="carols" aria-pressed="false">Koledy</button>
+<button id="next" hidden>Další koleda</button>
+<label>Hlasitost <input id="vol" type="range" min="0" max="100" value="60"></label>
+<button id="pair" hidden>Propojit mobil</button>
+<button id="full">Celá obrazovka</button>
+<p id="say" role="status">Kliknutím kamkoli zapnete zvuk. Ovládání se po chvíli samo schová.</p>
+<p class="cr" id="cr">Model pohovky: Darmstadt Graphics Group a Wayfair, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, upraveno</p>
+</div>
+
+<style>
+#qr{position:fixed;inset:0;margin:auto;width:min(420px,calc(100% - 32px));max-height:calc(100% - 32px);border:0;border-radius:24px;padding:24px;background:#fff6e6;color:#2a150d;text-align:center}
+#qr::backdrop{background:#150b08c0}#qr svg{width:min(260px,60vmin);height:auto;display:block;margin:12px auto}#qr p{margin:0 0 12px}#qr a{color:#7a2a1c;overflow-wrap:anywhere;font-size:14px}#qr h2{font:30px/1.1 "Berkshire Swash",Georgia,serif;margin:0}#qr button{margin-top:14px}
+</style>
+<dialog id="qr" aria-labelledby="qrt"><h2 id="qrt">Propojit mobil</h2><div id="qrs"></div><p>Naskenujte kód fotoaparátem v mobilu. Stačí jednou, pak si stránku uložte.</p><a id="qra"></a><br><button id="qrx">Zavřít</button></dialog>
+
+<style>
+#remote{display:none;position:fixed;inset:0;overflow:auto;background:linear-gradient(#150b08b0,#150b08f0 70%),#150b08 url(still.jpg) 42% center/cover;padding:24px 20px max(24px,env(safe-area-inset-bottom));text-align:center}
+.remote #remote{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px}
+#remote h2{font:34px/1.05 "Berkshire Swash",Georgia,serif;margin:0}
+#big{width:min(64vw,270px);aspect-ratio:1;border-radius:50%;background:#6d2a20;box-shadow:0 0 0 8px #f6c65b,0 18px 50px #000a;padding:0;display:grid;place-items:center}
+#big svg{width:58%;height:66%;transform-origin:50% 6%}#big:active{transform:scale(.96)}
+#big.on svg{animation:swing .52s ease-in-out infinite alternate}
+#bigt{font-size:20px;font-weight:700;margin:0}
+#link{margin:0;max-width:34ch;min-height:2.8em}
+#remote div{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+</style>
+<section id="remote" aria-label="Dálkový zvonek">
+<h2>Tajný zvoneček</h2>
+<button id="big" aria-label="Zazvonit u krbu"><svg aria-hidden="true"><use href="#bell"/></svg></button>
+<p id="bigt">Zazvonit</p>
+<p id="link" role="status">Připojuji se ke krbu…</p>
+<select id="delay" aria-label="Zazvonit u krbu s odkladem"><option value="0">Zazvonit později…</option><option value="1">za 1 minutu</option><option value="3">za 3 minuty</option><option value="5">za 5 minut</option><option value="10">za 10 minut</option><option value="15">za 15 minut</option><option value="30">za 30 minut</option><option value="60">za hodinu</option></select>
+<button id="cancel" hidden>Zrušit odklad</button>
+<div><button id="rcar" aria-pressed="false">Koledy</button><button id="rhide" hidden>Schovat dárky</button><button id="show">Zobrazit krb tady</button></div>
+</section>
+
+<script>
+// Lidové a volné melodie. b = délka doby v s, bar = dob v taktu, up = předtaktí, ch = akord na takt
+const SONGS=[
+{t:'Tichá noc',b:.72,bar:3,up:0,ch:'C C C C G G C C F F C C F F C C G G C C C G C C',n:'G4:1.5 A4:.5 G4:1 E4:3 G4:1.5 A4:.5 G4:1 E4:3 D5:2 D5:1 B4:3 C5:2 C5:1 G4:3 A4:2 A4:1 C5:1.5 B4:.5 A4:1 G4:1.5 A4:.5 G4:1 E4:3 A4:2 A4:1 C5:1.5 B4:.5 A4:1 G4:1.5 A4:.5 G4:1 E4:3 D5:2 D5:1 F5:1.5 D5:.5 B4:1 C5:3 E5:3 C5:1 G4:1 E4:1 G4:1.5 F4:.5 D4:1 C4:6'},
+{t:'Nesem vám noviny',b:.62,bar:3,up:0,ch:'C C C C C C C C C C C G C C C G C C',n:'G4:1 G4:.5 E4:.5 A4:.5 F4:.5 G4:1 G4:.5 E4:.5 A4:.5 F4:.5 G4:1 E4:.5 G4:.5 D4:.5 E4:.5 C4:3 G4:1 G4:.5 E4:.5 A4:.5 F4:.5 G4:1 G4:.5 E4:.5 A4:.5 F4:.5 G4:1 E4:.5 G4:.5 D4:.5 E4:.5 C4:3 C4:1 E4:1 C4:.5 E4:.5 G4:3 C4:1 E4:1 C4:.5 D4:.5 G3:3 C4:1 E4:1 C4:.5 E4:.5 G4:3 C4:1 E4:1 C4:.5 D4:.5 G3:3 G4:1 E4:.5 G4:.5 D4:.5 E4:.5 C4:3'},
+{t:'O Tannenbaum',b:.66,bar:3,up:1,ch:'F F C F F F C F F C C F F F C F',n:'C4:1 F4:.75 F4:.25 F4:1.5 G4:.5 A4:.75 A4:.25 A4:1.5 A4:.5 G4:.5 A4:.5 Bb4:1 E4:1 G4:1 F4:1 C4:1 F4:.75 F4:.25 F4:1.5 G4:.5 A4:.75 A4:.25 A4:1.5 A4:.5 G4:.5 A4:.5 Bb4:1 E4:1 G4:1 F4:1 R:.5 C5:.5 C5:.5 A4:.5 D5:1.5 C5:.5 C5:.5 Bb4:.5 Bb4:1.5 Bb4:.5 Bb4:.5 G4:.5 C5:1.5 Bb4:.5 Bb4:.5 A4:.5 A4:1 C4:1 F4:.75 F4:.25 F4:1.5 G4:.5 A4:.75 A4:.25 A4:1.5 A4:.5 G4:.5 A4:.5 Bb4:1 E4:1 G4:1 F4:2'},
+{t:'Radujte se (Joy to the World)',b:.66,bar:2,up:0,ch:'C C C C F G C C C C C C C G G C C G C',n:'C5:1 B4:.75 A4:.25 G4:1.5 F4:.5 E4:1 D4:1 C4:1.5 G4:.5 A4:1.5 A4:.5 B4:1.5 B4:.5 C5:1.5 C5:.5 C5:.5 B4:.5 A4:.5 G4:.5 G4:.75 F4:.25 E4:.5 C5:.5 C5:.5 B4:.5 A4:.5 G4:.5 G4:.75 F4:.25 E4:.5 E4:.5 E4:.5 E4:.5 E4:.5 E4:.25 F4:.25 G4:1.5 F4:.25 E4:.25 D4:.5 D4:.5 D4:.5 D4:.25 E4:.25 F4:1.5 E4:.25 D4:.25 C4:.5 C5:1 A4:.5 G4:.75 F4:.25 E4:.5 F4:.5 E4:1 D4:1 C4:2'},
+{t:'První Vánoce (The First Noel)',b:.6,bar:3,up:1,ch:'C C F C F G C C C C F C F G C C C C F C F G C C',n:'E4:.5 D4:.5 C4:1.5 D4:.5 E4:.5 F4:.5 G4:2 A4:.5 B4:.5 C5:1 B4:1 A4:1 G4:2 A4:.5 B4:.5 C5:1 B4:1 A4:1 G4:1 A4:1 B4:1 C5:1 G4:1 F4:1 E4:2 E4:.5 D4:.5 C4:1.5 D4:.5 E4:.5 F4:.5 G4:2 A4:.5 B4:.5 C5:1 B4:1 A4:1 G4:2 A4:.5 B4:.5 C5:1 B4:1 A4:1 G4:1 A4:1 B4:1 C5:1 G4:1 F4:1 E4:2 E4:.5 D4:.5 C4:1.5 D4:.5 E4:.5 F4:.5 G4:2 C5:.5 B4:.5 A4:2 A4:1 G4:3 C5:1 B4:1 A4:1 G4:1 A4:1 B4:1 C5:1 G4:1 F4:1 E4:2'},
+{t:'Ozdobte síň (Deck the Halls)',b:.42,bar:4,up:0,ch:'C C G C C C G C G C G G C C F C',n:'G4:1.5 F4:.5 E4:1 D4:1 C4:1 D4:1 E4:1 C4:1 D4:.5 E4:.5 F4:.5 D4:.5 E4:1.5 D4:.5 C4:1 B3:1 C4:2 G4:1.5 F4:.5 E4:1 D4:1 C4:1 D4:1 E4:1 C4:1 D4:.5 E4:.5 F4:.5 D4:.5 E4:1.5 D4:.5 C4:1 B3:1 C4:2 D4:1.5 E4:.5 F4:1 D4:1 E4:1.5 F4:.5 G4:1 D4:1 E4:.5 F#4:.5 G4:1 A4:.5 B4:.5 C5:1 B4:1 A4:1 G4:2 G4:1.5 F4:.5 E4:1 D4:1 C4:1 D4:1 E4:1 C4:1 A4:.5 A4:.5 A4:.5 A4:.5 G4:1.5 F4:.5 E4:1 D4:1 C4:2'},
+{t:'We Wish You a Merry Christmas',b:.5,bar:3,up:1,ch:'C F D G C F G C C G Am G C C F C',n:'G3:1 C4:1 C4:.5 D4:.5 C4:.5 B3:.5 A3:1 A3:1 A3:1 D4:1 D4:.5 E4:.5 D4:.5 C4:.5 B3:1 G3:1 G3:1 E4:1 E4:.5 F4:.5 E4:.5 D4:.5 C4:1 A3:1 G3:.5 G3:.5 A3:1 D4:1 B3:1 C4:2 G3:1 C4:1 C4:1 C4:1 B3:2 B3:1 C4:1 B3:1 A3:1 G3:2 D4:1 E4:1 D4:1 C4:1 G4:1 G3:1 G3:.5 G3:.5 A3:1 D4:1 B3:1 C4:2'},
+{t:'Adeste fideles',b:.58,bar:4,up:1,ch:'C G C C Am G G G C C G G C C C G F G C C',n:'C4:1 C4:2 G3:1 C4:1 D4:2 G3:2 E4:1 D4:1 E4:1 F4:1 E4:2 D4:1 C4:1 C4:2 B3:1 A3:1 B3:1 C4:1 D4:1 E4:1 B3:2 A3:1.5 G3:.5 G3:4 G4:2 F4:1 E4:1 F4:2 E4:2 D4:1 E4:1 C4:1 D4:1 B3:1.5 A3:.5 G3:1 C4:1 C4:1 B3:1 C4:1 D4:1 C4:2 G3:1 E4:1 E4:1 D4:1 E4:1 F4:1 E4:2 D4:1 E4:1 F4:1 E4:1 D4:1 C4:1 B3:2 C4:1 F4:1 E4:2 D4:1.5 C4:.5 C4:3'},
+{t:'God Rest Ye Merry',b:.5,bar:4,up:1,ch:'Am Am F E Am Am F E Dm C Am G C Em Am G C E Am',n:'A3:1 A3:1 E4:1 E4:1 D4:1 C4:1 B3:1 A3:1 G3:1 A3:1 B3:1 C4:1 D4:1 E4:3 A3:1 A3:1 E4:1 E4:1 D4:1 C4:1 B3:1 A3:1 G3:1 A3:1 B3:1 C4:1 D4:1 E4:3 E4:1 F4:1 D4:1 E4:1 F4:1 G4:1 A4:1 E4:1 D4:1 C4:1 A3:1 B3:1 C4:1 D4:2 C4:1 D4:1 E4:2 F4:1 E4:1 E4:1 D4:1 C4:1 B3:1 A3:2 C4:.5 B3:.5 A3:1 D4:2 C4:1 D4:1 E4:1 F4:1 G4:1 A4:1 E4:1 D4:1 C4:1 B3:1 A3:3'},
+{t:'Dobrý král Václav',b:.46,bar:4,up:0,ch:'C C F C C C F C C C F C C C C F C',n:'C4:1 C4:1 C4:1 D4:1 C4:1 C4:1 G3:2 A3:1 G3:1 A3:1 B3:1 C4:2 C4:2 C4:1 C4:1 C4:1 D4:1 C4:1 C4:1 G3:2 A3:1 G3:1 A3:1 B3:1 C4:2 C4:2 G4:1 F4:1 E4:1 D4:1 E4:1 D4:1 C4:2 A3:1 G3:1 A3:1 B3:1 C4:2 C4:2 G3:1 G3:1 A3:1 B3:1 C4:1 C4:1 D4:2 G4:1 F4:1 E4:1 D4:1 C4:2 F4:2 C4:4'},
+{t:'Greensleeves',b:.36,bar:6,up:1,ch:'Am G Am E Am G Am Am C G Am E C G Am Am',n:'A4:1 C5:2 D5:1 E5:1.5 F5:.5 E5:1 D5:2 B4:1 G4:1.5 A4:.5 B4:1 C5:2 A4:1 A4:1.5 G#4:.5 A4:1 B4:2 G#4:1 E4:2 A4:1 C5:2 D5:1 E5:1.5 F5:.5 E5:1 D5:2 B4:1 G4:1.5 A4:.5 B4:1 C5:1.5 B4:.5 A4:1 G#4:1.5 F#4:.5 G#4:1 A4:3 A4:3 G5:3 G5:1.5 F#5:.5 E5:1 D5:2 B4:1 G4:1.5 A4:.5 B4:1 C5:2 A4:1 A4:1.5 G#4:.5 A4:1 B4:2 G#4:1 E4:3 G5:3 G5:1.5 F#5:.5 E5:1 D5:2 B4:1 G4:1.5 A4:.5 B4:1 C5:1.5 B4:.5 A4:1 G#4:1.5 F#4:.5 G#4:1 A4:3 A4:3'},
+{t:'Hark! The Herald Angels Sing',b:.52,bar:4,up:0,ch:'C C C C C C G G C C C C F F G C F F C C',n:'G3:1 C4:1 C4:1.5 B3:.5 C4:1 E4:1 E4:1 D4:1 G4:1 G4:1 G4:1.5 F4:.5 E4:1 D4:1 E4:2 G3:1 C4:1 C4:1.5 B3:.5 C4:1 E4:1 E4:1 D4:1 G4:1 D4:1 D4:1.5 B3:.5 B3:1 A3:1 G3:2 G4:1 G4:1 G4:1 C4:1 F4:1 E4:1 E4:1 D4:1 G4:1 G4:1 G4:1 C4:1 F4:1 E4:1 E4:1 D4:1 A4:1 A4:1 A4:1 G4:1 F4:1 E4:1 F4:2 D4:1 E4:.5 F4:.5 G4:1.5 C4:.5 C4:1 D4:1 E4:2 A4:1.5 A4:.5 A4:1 G4:1 F4:1 E4:1 F4:2 D4:1 E4:.5 F4:.5 G4:1.5 C4:.5 C4:1 D4:1 C4:2'},
+{t:'In dulci jubilo',b:.32,bar:6,up:1,ch:'F C F C C F C F C F C Dm Gm F C F',n:'F4:1 F4:2 F4:1 A4:2 Bb4:1 C5:2 D5:1 C5:2 F4:1 F4:2 F4:1 A4:2 Bb4:1 C5:2 D5:1 C5:3 C5:2 D5:1 C5:2 Bb4:1 A4:3 F4:2 F4:1 G4:2 G4:1 A4:2 G4:1 F4:2 G4:1 A4:2 C5:1 C5:2 D5:1 C5:2 Bb4:1 A4:3 F4:2 F4:1 G4:2 G4:1 A4:2 G4:1 F4:3 D4:3 D4:2 D4:1 E4:2 E4:1 F4:3 C5:3 A4:2 A4:1 G4:2 G4:1 F4:5'},
+{t:'Ding Dong! Merrily on High',b:.42,bar:4,up:0,ch:'C C F C C C F C C F C G Am G F C',n:'C5:1 C5:1 D5:.5 C5:.5 B4:.5 A4:.5 G4:3 G4:1 A4:1 C5:1 C5:1 B4:1 C5:2 C5:2 C5:1 C5:1 D5:.5 C5:.5 B4:.5 A4:.5 G4:3 G4:1 A4:1 C5:1 C5:1 B4:1 C5:2 C5:2 G5:1.5 F5:.5 E5:.5 F5:.5 G5:.5 E5:.5 F5:1.5 E5:.5 D5:.5 E5:.5 F5:.5 D5:.5 E5:1.5 D5:.5 C5:.5 D5:.5 E5:.5 C5:.5 D5:1.5 C5:.5 B4:.5 C5:.5 D5:.5 B4:.5 C5:1.5 B4:.5 A4:.5 B4:.5 C5:.5 A4:.5 B4:1.5 A4:.5 G4:1 G4:1 A4:1 C5:1 C5:1 B4:1 C5:2 C5:2'},
+{t:'Rolničky',b:.46,bar:4,up:0,ch:'C C C C F C G G C C C C F C G C',n:'E4:1 E4:1 E4:2 E4:1 E4:1 E4:2 E4:1 G4:1 C4:1.5 D4:.5 E4:4 F4:1 F4:1 F4:1.5 F4:.5 F4:1 E4:1 E4:1 E4:.5 E4:.5 E4:1 D4:1 D4:1 E4:1 D4:2 G4:2 E4:1 E4:1 E4:2 E4:1 E4:1 E4:2 E4:1 G4:1 C4:1.5 D4:.5 E4:4 F4:1 F4:1 F4:1.5 F4:.5 F4:1 E4:1 E4:1 E4:.5 E4:.5 G4:1 G4:1 F4:1 D4:1 C4:4'},
+{t:'Pojďte, dítky (Ihr Kinderlein, kommet)',b:.62,bar:2,up:.5,ch:'C C G C C C G C G G C F C C G C',n:'G4:.5 G4:1 E4:.5 G4:.5 G4:1 E4:.5 G4:.5 F4:1 D4:.5 F4:.5 E4:1.5 G4:.5 G4:1 E4:.5 G4:.5 G4:1 E4:.5 G4:.5 F4:1 D4:.5 F4:.5 E4:1.5 E4:.5 D4:1 D4:.5 D4:.5 F4:1 F4:.5 F4:.5 E4:1 E4:.5 E4:.5 A4:1.5 A4:.5 G4:1 G4:.5 G4:.5 C5:1 G4:.5 E4:.5 G4:1 F4:.5 D4:.5 C4:1.5'},
+{t:'Away in a Manger',b:.62,bar:3,up:1,ch:'C C C F G C D G C C C F G C G C',n:'G3:1 C4:1 C4:1 D4:.5 E4:.5 C4:1 C4:1 E4:.5 F4:.5 G4:1 G4:1 A4:1 F4:2 D4:.5 E4:.5 F4:1 F4:1 G4:1 E4:1 E4:1 C4:.5 E4:.5 D4:1 A3:1 C4:1 B3:2 G3:1 C4:1 C4:1 D4:.5 E4:.5 C4:1 C4:1 E4:.5 F4:.5 G4:1 G4:1 A4:1 F4:2 D4:.5 E4:.5 F4:1 F4:1 G4:1 E4:1 E4:1 C4:.5 E4:.5 D4:1 A3:1 B3:1 C4:2'},
+{t:'Brahmsova ukolébavka',b:.74,bar:3,up:1,ch:'C C C G G G G C F C G C F C G C',n:'E4:.5 E4:.5 G4:1.5 E4:.5 E4:1 G4:2 E4:.5 G4:.5 C5:1 B4:1 A4:1 A4:1 G4:1 D4:.5 E4:.5 F4:1 D4:1 D4:.5 E4:.5 F4:2 D4:.5 F4:.5 B4:.5 A4:.5 G4:1 B4:1 C5:2 C4:.5 C4:.5 C5:2 A4:.5 F4:.5 G4:2 E4:.5 C4:.5 F4:1 G4:1 A4:1 G4:2 C4:.5 C4:.5 C5:2 A4:.5 F4:.5 G4:2 E4:.5 C4:.5 F4:1 E4:1 D4:1 C4:2'},
+{t:'Ščedryk (Zvonková koleda)',b:.5,bar:3,up:0,ch:Array(4).fill('Am C F E').join(' ').split(' ').flatMap(c=>[c,c]).join(' '),n:Array(32).fill('C5:1 B4:.5 C5:.5 A4:1').join(' ')},
+];
+</script>
+<script>
+{
+const $=i=>document.getElementById(i),B=document.body,still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const store=(k,v)=>{try{if(v===undefined)return localStorage.getItem('krb-'+k);localStorage.setItem('krb-'+k,v)}catch{return null}};
+let ringing=false,gifts=0,giftsOn=false,remote=false;
+
+/* ---------- obraz: vrstvy světla z 3D renderu se sčítají a oheň je rozkmitává ---------- */
+const cv=$('c');let gl,U={},tex={},ready=false,video,raf=0,q=1;
+const FS=`precision highp float;
+varying vec2 v;uniform vec4 view;uniform vec2 wav;uniform float t,A,FA,FB,TR,G,DAY,spark;uniform vec3 SKY;
+uniform sampler2D amb,fa,fb,tr,sk,gi,ma,vi;
+const vec4 F=vec4(0.37517,0.36564,0.18152,0.45232);const vec4 GR=vec4(0.645,0.645,0.3550,0.3550);const vec4 SC=vec4(1.60,2.40,2.20,1.60);
+float h(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x*7.13);}
+vec3 L(vec3 c,float s){return pow(c,vec3(2.2))*s;}
+vec3 atlas(vec2 g,float i){vec2 c=vec2(mod(i,2.),floor(i/2.));return texture2D(gi,(c+clamp(g,.002,.998))/vec2(2.,3.)).rgb;}
+void main(){
+ vec2 p=view.xy+v*view.zw;vec2 u=clamp(p,vec2(0.),vec2(1.));
+ vec3 m=texture2D(ma,u).rgb;
+ vec3 a=L(texture2D(amb,u).rgb,SC.x),f1=L(texture2D(fa,u).rgb,SC.y),f2=L(texture2D(fb,u).rgb,SC.y),tt=L(texture2D(tr,u).rgb,SC.z),s=L(texture2D(sk,u).rgb,SC.w);
+ vec2 g=(u-GR.xy)/GR.zw;
+ if(G>.001&&m.b>.004){float k=G*m.b;a=mix(a,L(atlas(g,0.),SC.x),k);f1=mix(f1,L(atlas(g,1.),SC.y),k);f2=mix(f2,L(atlas(g,2.),SC.y),k);tt=mix(tt,L(atlas(g,3.),SC.z),k);s=mix(s,L(atlas(g,4.),SC.w),k);}
+ float tw=1.+.10*sin(t*.8+u.x*61.+u.y*47.)*sin(t*.53+u.x*23.-u.y*71.);
+ vec3 c=a*A+f1*FA*vec3(1.,.97,.9)+f2*FB+tt*TR*tw+s*SKY;
+ if(m.r>.02){float sn=0.;for(int i=0;i<4;i++){float n=26.+float(i)*17.;vec2 w=u*vec2(1.7778,1.)*n;w.y-=t*(1.5+float(i)*.35);w.x+=sin(t*.35+float(i)*2.+w.y*.35)*.35;vec2 id=floor(w);vec2 o=vec2(h(id+float(i)*13.),h(id.yx+float(i)*29.))*.6+.2;sn+=smoothstep(.13,.0,length(fract(w)-o))*.8*step(.55,h(id*1.7+3.))*(1.-float(i)*.17);}
+  c+=sn*m.r*(SKY*.75+vec3(.05,.045,.04));}
+ vec2 e=(u-F.xy)/F.zw;
+ if(e.x>0.&&e.x<1.&&e.y>0.&&e.y<1.){float x=texture2D(vi,e).r;x=max(0.,(x-.035)/.965);x*=x;x*=2.1*m.g;
+  c+=vec3(x*2.9,pow(x,1.4)*.68,pow(x,2.1)*.08)*1.15;
+  for(int i=0;i<7;i++){float fi=float(i),pr=2.2+h(vec2(fi,3.))*3.,k=floor(t/pr+fi*.37),z=fract(t/pr+fi*.37);if(h(vec2(k,fi))>.45)continue;vec2 o=vec2(.28+.44*h(vec2(k,fi+9.))+sin(z*9.+fi)*.035,.78-z*.75);vec2 dd=(e-o)*vec2(.87,1.);c+=vec3(1.6,.55,.12)*spark*m.g*(1.-z)*exp(-dot(dd,dd)*52000.)*3.;}}
+ vec2 gd=(u-(F.xy+F.zw*vec2(.5,.68)))*vec2(1.7778,1.);c+=vec3(1.,.36,.08)*(FA+FB)*.05*exp(-dot(gd,gd)*26.);
+ vec2 o=(p-u)*vec2(1.7778,1.);c*=exp(-length(o)*3.2);
+ vec2 vv=v-.5;c*=1.-.42*dot(vv,vv);
+ c*=1.12;c=clamp(c*(2.51*c+.03)/(c*(2.43*c+.59)+.14),0.,1.);c=pow(c,vec3(1./2.2));
+ c+=(h(gl_FragCoord.xy+fract(t)*91.)-.5)*.014;gl_FragColor=vec4(c,1.);}`;
+const img=s=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=s});
+function mk(unit,src){const o=gl.createTexture();gl.activeTexture(gl.TEXTURE0+unit);gl.bindTexture(gl.TEXTURE_2D,o);for(const [a,b] of [[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE],[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR]])gl.texParameteri(gl.TEXTURE_2D,a,b);if(src)gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,src);else gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,1,1,0,gl.RGB,gl.UNSIGNED_BYTE,new Uint8Array(3));return o}
+const NAMES=['amb','fa','fb','tree','sky','gifts'];let pics;
+function setup(){gl=cv.getContext('webgl',{alpha:false,antialias:false,powerPreference:'low-power'});if(!gl)return false;
+ gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL,gl.NONE);
+ const P=gl.createProgram(),sh=(k,s)=>{const o=gl.createShader(k);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))console.error(gl.getShaderInfoLog(o));gl.attachShader(P,o)};
+ sh(gl.VERTEX_SHADER,'attribute vec2 a;varying vec2 v;void main(){v=vec2(a.x*.5+.5,.5-a.y*.5);gl_Position=vec4(a,0.,1.);}');sh(gl.FRAGMENT_SHADER,FS);gl.linkProgram(P);gl.useProgram(P);
+ gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);gl.bindAttribLocation(P,0,'a');const l=gl.getAttribLocation(P,'a');gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,2,gl.FLOAT,false,0,0);
+ for(const n of ['view','t','A','FA','FB','TR','G','SKY','spark'])U[n]=gl.getUniformLocation(P,n);
+ ['amb','fa','fb','tr','sk','gi','ma','vi'].forEach((n,i)=>gl.uniform1i(gl.getUniformLocation(P,n),i));
+ pics.forEach((p,i)=>mk(i,p));tex.v=mk(7);ready=true;size();return true}
+function size(){if(!gl)return;const W=innerWidth,H=innerHeight,k=Math.min(Math.min(devicePixelRatio||1,2),1920/Math.max(W,H*16/9))*q;cv.width=Math.max(2,W*k);cv.height=Math.max(2,H*k);
+ const a=W/H,A=16/9;let vw,vh;if(a>=A){vw=1;vh=A/a}else if(a>=1){vh=1;vw=a/A}else{vw=Math.max(.56,a/A);vh=vw*A/a}
+ const x=vw===1?0:Math.min(1-vw,Math.max(0,(a<1?.665:.55)-vw/2)),y=vh<=1?(1-vh)*.72:(1-vh)*.45;U.r=[x,y,vw,vh]}
+addEventListener('resize',size);
+const SKYS=[[0,.020,.030,.058],[6.4,.03,.05,.11],[7.3,.30,.30,.45],[8.6,.75,.80,.92],[14.2,.80,.80,.85],[15.6,.50,.38,.42],[16.6,.09,.11,.23],[18,.020,.030,.058],[24,.020,.030,.058]];
+let sky=[.02,.03,.058],day=0;function skyNow(){const d=new Date(),h=d.getHours()+d.getMinutes()/60,i=SKYS.findIndex((k,i)=>h<SKYS[i+1][0]),a=SKYS[i],b=SKYS[i+1],f=(h-a[0])/(b[0]-a[0]);sky=[1,2,3].map(j=>a[j]+(b[j]-a[j])*f);day=sky[1]/.8}skyNow();setInterval(skyNow,60000);
+const wob=(t,s)=>Math.sin(t*1.7+s)*.30+Math.sin(t*4.1+s*2.3)*.26+Math.sin(t*7.7+s*4.1)*.2+Math.sin(t*13.3+s*.7)*.14;
+let last=0,slow=0,tr=.85,lastV=-1;
+function frame(ts){raf=requestAnimationFrame(frame);if(!ready||remote||ts-last<31)return;const dt=Math.min(.2,(ts-last)/1000);
+ if(last&&ts-last<400){slow=slow*.97+(ts-last)*.03;if(slow>62&&q>.5){q*=.75;slow=33;size()}}last=ts;
+ const t=ts/1000%3600;gifts+=((giftsOn?1:0)-gifts)*Math.min(1,dt*1.1);tr+=((ringing?1.6+.25*Math.sin(t*4):.85)-tr)*Math.min(1,dt*3);
+ if(video&&video.readyState>=2&&video.currentTime!==lastV){lastV=video.currentTime;gl.activeTexture(gl.TEXTURE7);gl.bindTexture(gl.TEXTURE_2D,tex.v);try{gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,video)}catch{}}
+ gl.viewport(0,0,cv.width,cv.height);gl.uniform4f(U.view,...U.r);gl.uniform1f(U.t,still?1:t);const am=still?0:.16;
+ gl.uniform1f(U.A,.5+.45*day);gl.uniform1f(U.FA,.72+am*wob(t,0));gl.uniform1f(U.FB,.72+am*wob(t,5));gl.uniform1f(U.TR,tr);gl.uniform1f(U.G,gifts<.002?0:gifts);gl.uniform3f(U.SKY,...sky);gl.uniform1f(U.spark,still?0:1);
+ gl.drawArrays(gl.TRIANGLES,0,3);$('scene').classList.add('on')}
+async function start(){if(pics)return;pics=[];try{pics=await Promise.all([...NAMES.map(n=>n+'.jpg'),'mask.png'].map(img))}catch{return}
+ if(!setup())return;raf=requestAnimationFrame(frame);
+ // video se načte celé, aby smyčka běžela celý den bez sítě
+ video=document.createElement('video');Object.assign(video,{muted:true,loop:true,playsInline:true});const f=video.canPlayType('video/mp4; codecs="avc1.64001f"')?'fire.mp4':'fire.webm';
+ try{const b=await(await fetch(f)).blob();video.src=URL.createObjectURL(new Blob([b],{type:f.endsWith('4')?'video/mp4':'video/webm'}))}catch{video.src=f}
+ video.playbackRate=still?.5:1;video.play().catch(()=>{});setInterval(()=>{if(!remote&&video.paused&&!document.hidden)video.play().catch(()=>{})},4000)}
+cv.addEventListener('webglcontextlost',e=>{e.preventDefault();ready=false;$('scene').classList.remove('on')});cv.addEventListener('webglcontextrestored',()=>setup());
+
+/* ---------- zvuk ---------- */
+let A,out,fireG,musG,bellBus,curBell,crackOn=store('crackle')!=='0',carolOn=store('carols')==='1',next=0,nq=[],mt=0,order=[],now='',noise,room1;
+const vol=$('vol');if(store('vol'))vol.value=store('vol');
+function audio(){if(A){if(A.state!=='running')A.resume().then(share).catch(()=>{});return}
+ const C=window.AudioContext||window.webkitAudioContext;if(!C)return;A=new C();A.onstatechange=()=>share();build(A);pump();setInterval(pump,300)}
+function build(A){const sr=A.sampleRate,lim=A.createDynamicsCompressor();lim.threshold.value=-8;lim.ratio.value=8;lim.attack.value=.002;out=A.createGain();out.gain.value=(vol.value/60)**1.5;out.connect(lim).connect(A.destination);
+ const rev=(len,p,g)=>{const ir=A.createBuffer(2,sr*len,sr);for(let c=0;c<2;c++){const d=ir.getChannelData(c);let y=0;for(let i=0;i<d.length;i++){y+=((Math.random()*2-1)-y)*.55;d[i]=y*(1-i/d.length)**p}}const r=A.createConvolver(),w=A.createGain();r.buffer=ir;w.gain.value=g;r.connect(w).connect(out);return r};
+ const hall=rev(2.4,3.2,.35),small=rev(.32,4,.5),bus=(v,w)=>{const g=A.createGain();g.gain.value=v;g.connect(out);g.connect(w);return g};
+ fireG=bus(crackOn?1:0,small);musG=bus(carolOn?.5:0,hall);bellBus=bus(.9,hall);
+ // jen velmi tiché dýchání plamenů, bez hučení
+ const N=sr*11,F=sr*2,raw=new Float32Array(N+F);let b=0;for(let i=0;i<raw.length;i++){b=b*.98+(Math.random()*2-1)*.06;raw[i]=b*(.45+.55*Math.sin(i/sr*1.3)**2*Math.sin(i/sr*.47+1)**2)}
+ const hb=A.createBuffer(1,N,sr),hd=hb.getChannelData(0);for(let i=0;i<N;i++)hd[i]=i<F?raw[i]*Math.sqrt(i/F)+raw[N+i]*Math.sqrt(1-i/F):raw[i];
+ const hum=A.createBufferSource(),hp=A.createBiquadFilter(),lp=A.createBiquadFilter(),hg=A.createGain();hum.buffer=hb;hum.loop=true;hp.type='highpass';hp.frequency.value=110;lp.type='lowpass';lp.frequency.value=650;hg.gain.value=.075;hum.connect(hp).connect(lp).connect(hg).connect(fireG);hum.start();
+ noise=A.createBuffer(1,sr*2,sr);const nd=noise.getChannelData(0);for(let i=0;i<nd.length;i++)nd[i]=Math.random()*2-1}
+function burst(A,t,type,f,Q,v,len,pan){const s=A.createBufferSource(),b=A.createBiquadFilter(),g=A.createGain();s.buffer=noise;b.type=type;b.frequency.value=f;b.Q.value=Q;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.0007);g.gain.exponentialRampToValueAtTime(.0004,t+len);let o=s.connect(b).connect(g);if(A.createStereoPanner){const p=A.createStereoPanner();p.pan.value=pan;o=o.connect(p)}o.connect(fireG);s.start(t,Math.random()*1.8,len+.02)}
+// jedno prasknutí: ostrý začátek, dřevěné ťuknutí a někdy sprška jisker
+function pop(A,t,v){const pan=Math.random()*.9-.45;burst(A,t,'highpass',1800+Math.random()*2600,.7,v*.8,.004+Math.random()*.009,pan);burst(A,t+.0005,'bandpass',500+Math.random()**2*2400,3+Math.random()*5,v*1.5,.018+Math.random()*.045,pan);if(v>.45){burst(A,t+.001,'bandpass',170+Math.random()*190,5,v*1.8,.09,pan);const n=3+Math.random()*9;for(let i=0;i<n;i++)burst(A,t+.02+Math.random()**2*.4,'bandpass',2200+Math.random()*4200,2,v*Math.random()*.45,.004+Math.random()*.01,pan+Math.random()*.2-.1)}}
+let busy=1,bt=0;
+function crackles(A,from,end){if(next<from)next=from+.05;while(next<end){if(next>bt){busy=.35+Math.random()**1.5*2.2;bt=next+1.5+Math.random()*5}
+  if(crackOn){const r=Math.random();if(r<.62)burst(A,next,'bandpass',1500+Math.random()*4500,1.5,.05+Math.random()*.16,.003+Math.random()*.008,Math.random()*1.2-.6);else if(r<.95)pop(A,next,.14+Math.random()**2*.4);else pop(A,next,.6+Math.random()*.55)}
+  next+=-Math.log(1-Math.random()*.985)*.13/busy}}
+function tone(f,t,v,d,dest){const o=A.createOscillator(),g=A.createGain();o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.003);g.gain.exponentialRampToValueAtTime(.0002,t+d);o.connect(g).connect(dest);o.start(t);o.stop(t+d+.05)}
+const NOTE={C:0,D:2,E:4,F:5,G:7,A:9,B:11},midi=s=>NOTE[s[0]]+(s[1]==='#'?1:s[1]==='b'?-1:0)+12*(+s.slice(-1)+1),hz=m=>440*2**((m-69)/12);
+const CH={C:[48,55,64],F:[53,60,57],G:[55,62,59],Am:[45,52,60],Em:[52,59,55],E:[52,59,56],Dm:[50,57,53],D:[50,57,54],Gm:[55,62,58]};
+let lastSong=-1,names=[];
+function loadSong(at){if(!order.length){order=SONGS.map((_,i)=>i).sort(()=>Math.random()-.5);if(order[0]===lastSong)order.push(order.shift())}
+ const s=SONGS[lastSong=order.shift()],key=Math.floor(Math.random()*7)-3;let t0=at;nq=[];
+ // každá koleda dvakrát: podruhé níž, s ozvěnou nahoře a hustším doprovodem
+ for(let v=0;v<2;v++){let t=t0;const sh=key+(v?0:12);for(const x of s.n.split(' ')){const [p,l]=x.split(':');if(p!=='R'){const m=midi(p)+sh;nq.push([t,hz(m),.17,2.4]);if(v&&l*s.b>.7)nq.push([t+s.b*.5,hz(m+12),.05,1.6])}t+=l*s.b}
+  s.ch.split(' ').forEach((k,i)=>{const c=CH[k],st=v?[0,1,2,1]:[0,1,2];st.forEach((c1,j)=>nq.push([t0+(s.up+(i+j/st.length)*s.bar)*s.b,hz(c[c1]+key),v?.075:.085,2.6]))});t0=t+s.b*2}
+ nq.sort((a,b)=>a[0]-b[0]);mt=t0+7;names=[at,s.t]}
+function pump(){if(!A||A.state!=='running'||remote)return;const n=A.currentTime,end=n+1.6;crackles(A,n,end);
+ if(carolOn){if(!nq.length&&n>=mt-1)loadSong(Math.max(mt,n+.4));while(nq.length&&nq[0][0]<end){const [t,f,v,d]=nq.shift();if(t<n)continue;tone(f,t,v,d,musG);tone(f*3.01,t,v*.22,d*.3,musG)}
+  if(names[1]!==now){now=names[1];say('Hraje: '+now)}}}
+function bellSound(){if(!A)return;const go=()=>{if(!ringing)return;const t0=A.currentTime+.06,g=curBell=A.createGain();g.connect(bellBus);duck(t0,.15);
+ for(const [from,n] of [[0,17],[3.3,17],[6.6,22]]){let t=t0+from;for(let i=0;i<n;i++){const v=(i%2?.6:1)*(.75+Math.random()*.25)*Math.min(1,.5+i*.12),f=i%2?2093:2110;
+  [[1,.2,1.5],[2.41,.11,.8],[2.44,.06,.7],[3.9,.05,.4],[5.6,.03,.2]].forEach(([r,a,d])=>tone(f*r,t,a*v,d,g));t+=.125+Math.random()*.02}}};
+ A.state==='running'?go():A.resume().then(go).catch(()=>{})}
+const duck=(t,k)=>{fireG.gain.cancelScheduledValues(t);musG.gain.cancelScheduledValues(t);fireG.gain.setTargetAtTime((crackOn?1:0)*k,t,k<1?.2:.9);musG.gain.setTargetAtTime((carolOn?.5:0)*k,t,k<1?.2:.9)};
+
+/* ---------- ovládání ---------- */
+let ringT,idleT,at=+store('at')||0;
+const say=s=>$('say').textContent=s;
+const press=()=>{$('crackle').setAttribute('aria-pressed',crackOn);$('carols').setAttribute('aria-pressed',carolOn);$('next').hidden=!carolOn;share()};
+function ring(){if(ringing)return;audio();ringing=true;giftsOn=true;bellSound();$('c1').textContent='Ježíšek už tu byl!';$('c2').textContent='Pojďte všichni ke stromečku';B.classList.add('ring');clearTimeout(ringT);ringT=setTimeout(hush,11000);share()}
+function hush(){if(!ringing)return;ringing=false;clearTimeout(ringT);B.classList.remove('ring');
+ if(A){const t=A.currentTime;if(curBell){const g=curBell;curBell=null;g.gain.setTargetAtTime(0,t,.07);setTimeout(()=>g.disconnect(),900)}duck(t+.3,1)}
+ setTimeout(()=>{if(!ringing)$('c1').textContent=$('c2').textContent=''},1300);share()}
+const hideGifts=()=>{giftsOn=false;share()};
+function setCarols(on){carolOn=on;store('carols',on?1:0);nq=[];mt=0;now='';if(A)musG.gain.setTargetAtTime(on?.5:0,A.currentTime,.15);if(!on)say('');press()}
+function plan(v){at=v;store('at',v||'');share()}
+if(at<=Date.now())at=0;
+setInterval(()=>{if(at&&Date.now()>=at){plan(0);if(!remote)ring()}},500);
+$('call').onclick=hush;
+$('crackle').onclick=()=>{const first=!A;audio();if(!A)return;crackOn=first||!crackOn;store('crackle',crackOn?1:0);fireG.gain.setTargetAtTime(crackOn?1:0,A.currentTime,.2);press()};
+$('carols').onclick=()=>{const first=!A;audio();if(A)setCarols(first||!carolOn)};
+$('next').onclick=()=>{audio();if(A){musG.gain.setTargetAtTime(0,A.currentTime,.1);nq=[];mt=A.currentTime+1.9;musG.gain.setTargetAtTime(.5,A.currentTime+1.7,.05)}};
+vol.oninput=()=>{audio();store('vol',vol.value);if(A)out.gain.setTargetAtTime((vol.value/60)**1.5,A.currentTime,.05)};
+$('full').onclick=()=>{const d=document,e=d.documentElement,no=()=>say('Celou obrazovku tu nejde zapnout. Zkuste klávesu F11.');try{if(d.fullscreenElement)d.exitFullscreen();else Promise.resolve(e.requestFullscreen?e.requestFullscreen():Promise.reject()).catch(no)}catch{no()}};
+document.addEventListener('fullscreenchange',()=>$('full').textContent=document.fullscreenElement?'Zavřít celou obrazovku':'Celá obrazovka');
+let lock;async function wake(){if(lock||document.hidden||remote)return;try{lock=await navigator.wakeLock.request('screen');lock.addEventListener('release',()=>lock=null)}catch{lock=null}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&A){wake();audio()}});
+const awake=()=>{B.classList.remove('idle');clearTimeout(idleT);idleT=setTimeout(()=>{document.activeElement?.blur?.();B.classList.add('idle')},7000)};
+for(const e of ['pointermove','pointerdown','keydown'])addEventListener(e,awake);awake();
+addEventListener('click',()=>{if(!remote){audio();wake()}});
+addEventListener('keydown',e=>{if(remote||e.repeat||e.ctrlKey||e.metaKey||e.altKey)return;if(e.code==='Escape')hush();else if(e.code==='KeyF')$('full').click()});
+
+/* ---------- zvonek z mobilu ---------- */
+let rm=null,hearth=null,dead=false,nocode=false;
+const inClaude=!!window.claude?.use;
+function share(){if(rm)rm.presence(remote?{role:'remote',ringing:null,carols:null,gifts:null,sound:null,at:null}:{role:'fire',ringing,carols:carolOn,gifts:giftsOn,at:at||null,sound:!!A&&A.state==='running'}).catch(()=>{})}
+function paint(){const p=hearth?.presence||{},on=!!hearth;$('big').classList.toggle('on',on&&p.ringing===true);$('big').setAttribute('aria-label',p.ringing===true?'Ztišit zvoneček':'Zazvonit u krbu');$('bigt').textContent=on&&p.ringing===true?'Ztišit':'Zazvonit';$('rcar').setAttribute('aria-pressed',p.carols===true);$('rhide').hidden=p.gifts!==true;const w=typeof p.at==='number'&&p.at>Date.now()?new Date(p.at).toLocaleTimeString('cs-CZ',{hour:'numeric',minute:'2-digit'}):'';$('cancel').hidden=!w;$('delay').disabled=!on;
+ $('link').textContent=nocode?'Na televizi pohněte myší, zvolte Propojit mobil a naskenujte kód.':dead?'Spojení s krbem tu není dostupné. Otevřete stránku přihlášení pod stejným účtem.':!rm?'Připojuji se ke krbu…':!rm.connected()?'Spojení vypadlo, zkouším to znovu…':!on?'Krb teď nikde neběží. Otevřete tuhle stránku na velké obrazovce.':p.sound!==true?'Krb je připojený, ale nemá zapnutý zvuk. Klikněte jednou na jeho obrazovku.':p.ringing===true?'U krbu právě zvoní.':w?'Zvoneček sám zazvoní v '+w+'.':'Krb je připojený, stačí zazvonit.'}
+function send(k,d){if(!rm||!rm.connected())return paint();rm.emit(k,d).catch(()=>{$('link').textContent='Zvonit může jen ten, kdo smí stránku upravovat.'})}
+$('big').onclick=()=>send('bell',{on:hearth?.presence.ringing!==true});$('rcar').onclick=()=>send('carols',{on:hearth?.presence.carols!==true});$('rhide').onclick=()=>send('gifts',{on:false});$('cancel').onclick=()=>send('plan',{min:0});$('delay').onchange=e=>{const min=+e.target.value;e.target.value='0';if(min)send('plan',{min})};
+function mode(r){remote=r;B.classList.toggle('remote',r);if(r){hush();if(A)A.suspend();video?.pause()}else{start();if(A)A.resume();video?.play().catch(()=>{})}share();paint()}
+$('show').onclick=()=>{location.hash='krb';mode(false);audio()};
+const pick=()=>location.hash.startsWith('#zvonek')||(location.hash!=='#krb'&&matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<520);
+addEventListener('hashchange',()=>{if(!inClaude&&/^#zvonek-/.test(location.hash)&&location.hash.slice(8)!==store('code'))return location.reload();mode(pick())});
+press();mode(pick());
+// mimo Claude (GitHub Pages): vlastní spojení, kód televize se předá přes QR
+const load=u=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=no;document.head.append(s)});
+async function outside(){const h=location.hash.match(/^#zvonek-([a-z0-9]{20,64})$/);let code=h?h[1]:store('code');
+ if(!code){if(remote){nocode=true;return null}code=[...crypto.getRandomValues(new Uint8Array(16))].map(b=>b.toString(16).padStart(2,'0')).join('')}
+ store('code',code);await load('mqtt.min.js');await load('net.js');
+ $('pair').hidden=false;$('pair').onclick=async()=>{if(!window.qrcode)await load('qrcode.js');const u=location.href.split('#')[0]+'#zvonek-'+code,q=qrcode(0,'M');q.addData(u);q.make();$('qrs').innerHTML=q.createSvgTag({cellSize:6,margin:0,scalable:true});$('qra').textContent=u;$('qra').href=u;$('qr').showModal()};
+ $('qrx').onclick=()=>$('qr').close();
+ return window.krbNet(code,window.KRB_BROKERS)}
+(async()=>{try{rm=inClaude?await window.claude.use('room'):await outside()}catch{rm=null}if(!rm){dead=true;return paint()}
+ const end=()=>{dead=true;paint()};
+ rm.on('bell',m=>{if(!remote&&!m.sameTab)m.data?.on===true?ring():hush()},end);
+ rm.on('carols',m=>{if(!remote&&!m.sameTab)setCarols(m.data?.on===true)},end);
+ rm.on('gifts',m=>{if(!remote&&!m.sameTab&&m.data?.on===false)hideGifts()},end);
+ rm.on('plan',m=>{const n=m.data?.min;if(!remote&&!m.sameTab&&Number.isFinite(n)&&n>=0&&n<=60)plan(n?Date.now()+n*60000:0)},end);
+ rm.onPeers(c=>{hearth=c.peers.filter(p=>!p.sameTab&&p.presence.role==='fire').sort((a,b)=>(b.presence.sound===true)-(a.presence.sound===true))[0]||null;paint()},end);
+ rm.onConnection(()=>paint(),end);share();paint()})();
+window.__krb={crackles,build,get fireG(){return fireG}};
+}
+</script>
+</body></html>
