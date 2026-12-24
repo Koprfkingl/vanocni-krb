@@ -24,14 +24,24 @@ window.krbNet = async (code, brokers = ['wss://broker.hivemq.com:8884/mqtt', 'ws
     else if (m.k === 'bye') { peers.delete(m.from); tell() }
     else if (m.k === 'e') (handlers[m.t] || []).forEach(f => f({ sameTab: false, isMe: true, data: m.d }));
   }
-  const clients = brokers.map(u => mqtt.connect(u, { clientId: 'krb' + Math.random().toString(16).slice(2, 14), reconnectPeriod: 4000, connectTimeout: 9000, clean: true, queueQoSZero: false }));
-  clients.forEach(c => {
-    c.on('connect', () => c.subscribe(topic, { qos: 1 }, () => { alive(); links.forEach(f => f(true)) }));
-    c.on('message', (_, d) => receive(d)); c.on('close', () => links.forEach(f => f(connected()))); c.on('error', () => {});
-  });
+  let clients = [];
+  function open() {
+    // po uspání mobilu bývá staré spojení mrtvé, i když se tváří živě, proto se zakládá znovu
+    const old = clients; clients = []; old.forEach(c => { c.removeAllListeners(); c.on('error', () => {}); c.end(true) });
+    clients = brokers.map(u => mqtt.connect(u, { clientId: 'krb' + Math.random().toString(16).slice(2, 14), reconnectPeriod: 3000, connectTimeout: 8000, keepalive: 20, clean: true, queueQoSZero: false }));
+    clients.forEach(c => {
+      c.on('connect', () => c.subscribe(topic, { qos: 1 }, () => { alive(); links.forEach(f => f(true)) }));
+      c.on('message', (_, d) => receive(d)); c.on('close', () => links.forEach(f => f(connected()))); c.on('error', () => {});
+    });
+    links.forEach(f => f(false));
+  }
+  open();
   setInterval(() => { alive(); const now = performance.now(); let gone = false; for (const [id, p] of peers) if (now - p.t > 21000) { peers.delete(id); gone = true } if (gone) tell() }, 6000);
   addEventListener('pagehide', () => send({ k: 'bye' }));
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) { clients.forEach(c => c.connected || c.reconnect()); alive() } });
+  let away = 0;
+  document.addEventListener('visibilitychange', () => { if (document.hidden) away = Date.now(); else if (away && Date.now() - away > 4000) open(); else alive() });
+  addEventListener('pageshow', e => { if (e.persisted) open() });
+  addEventListener('online', open);
   return {
     emit: async (t, d) => send({ k: 'e', t, d }),
     on: (t, f) => { (handlers[t] ??= []).push(f) },

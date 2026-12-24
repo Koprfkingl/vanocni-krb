@@ -11,8 +11,9 @@ Když je čas, rodič v mobilu klepne na tajný zvoneček. Na televizi zazvoní 
 
 1. Otevřete stránku na televizi nebo počítači a jednou klikněte, aby se zapnul zvuk.
 2. Pohněte myší, zvolte **Propojit mobil** a naskenujte QR kód. Stačí jednou.
-3. Zvolte **Celá obrazovka** a vypněte uspávání displeje. Ovládání po chvíli samo zmizí.
-4. Z mobilu pak můžete zazvonit hned nebo s odkladem, zvonění ztišit, zapnout koledy a schovat dárky.
+3. V mobilu klepněte na **Nainstalovat do mobilu**. Zvoneček pak najdete mezi aplikacemi a zůstane propojený.
+4. Zvolte **Celá obrazovka** a vypněte uspávání displeje. Ovládání po chvíli samo zmizí.
+5. Z mobilu pak můžete zazvonit hned nebo s odkladem, zvonění ztišit, zapnout koledy a schovat dárky.
 
 ## Jak to funguje
 

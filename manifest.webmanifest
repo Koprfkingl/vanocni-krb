@@ -1,0 +1,18 @@
+{
+  "id": "./zvonecek",
+  "name": "Zvoneček",
+  "short_name": "Zvoneček",
+  "description": "Dálkový zvoneček k vánočnímu krbu",
+  "lang": "cs",
+  "start_url": "./#zvonek",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#150b08",
+  "theme_color": "#150b08",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

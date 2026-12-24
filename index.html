@@ -3,6 +3,10 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Vánoční krb</title>
 <meta name="claude:search" content="Fotorealistický vánoční krb na celou obrazovku a celý den: hořící oheň s praskáním, rozsvícený stromeček, sníh za oknem a devatenáct tichých koled. Zvoneček spuštěný z mobilu svolá děti ke stromečku a objeví se dárky. Christmas fireplace, yule log, ambient screensaver s dálkovým ovládáním.">
+<meta name="theme-color" content="#150b08">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Zvoneček">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Berkshire+Swash&family=Nunito+Sans:wght@400;700&display=swap">
 <style>
 :root{color-scheme:dark;--ink:#fff1d8;--gold:#f6c65b;--deep:#150b08}
@@ -55,6 +59,7 @@ label{display:flex;align-items:center;gap:8px}input{accent-color:var(--gold);wid
 <button id="next" hidden>Další koleda</button>
 <label>Hlasitost <input id="vol" type="range" min="0" max="100" value="60"></label>
 <button id="pair" hidden>Propojit mobil</button>
+<button id="back" hidden>Zpět na zvoneček</button>
 <button id="full">Celá obrazovka</button>
 <p id="say" role="status">Kliknutím kamkoli zapnete zvuk. Ovládání se po chvíli samo schová.</p>
 <p class="cr" id="cr">Model pohovky: Darmstadt Graphics Group a Wayfair, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, upraveno</p>
@@ -64,11 +69,12 @@ label{display:flex;align-items:center;gap:8px}input{accent-color:var(--gold);wid
 #qr{position:fixed;inset:0;margin:auto;width:min(420px,calc(100% - 32px));max-height:calc(100% - 32px);border:0;border-radius:24px;padding:24px;background:#fff6e6;color:#2a150d;text-align:center}
 #qr::backdrop{background:#150b08c0}#qr svg{width:min(260px,60vmin);height:auto;display:block;margin:12px auto}#qr p{margin:0 0 12px}#qr a{color:#7a2a1c;overflow-wrap:anywhere;font-size:14px}#qr h2{font:30px/1.1 "Berkshire Swash",Georgia,serif;margin:0}#qr button{margin-top:14px}
 </style>
-<dialog id="qr" aria-labelledby="qrt"><h2 id="qrt">Propojit mobil</h2><div id="qrs"></div><p>Naskenujte kód fotoaparátem v mobilu. Stačí jednou, pak si stránku uložte.</p><a id="qra"></a><br><button id="qrx">Zavřít</button></dialog>
+<dialog id="qr" aria-labelledby="qrt"><h2 id="qrt">Propojit mobil</h2><div id="qrs"></div><p>Naskenujte kód fotoaparátem v mobilu. Stačí jednou, zvoneček si pak můžete v mobilu nainstalovat.</p><a id="qra"></a><br><button id="qrx">Zavřít</button></dialog>
 
 <style>
 #remote{display:none;position:fixed;inset:0;overflow:auto;background:linear-gradient(#150b08b0,#150b08f0 70%),#150b08 url(still.jpg?v=2) 42% center/cover;padding:24px 20px max(24px,env(safe-area-inset-bottom));text-align:center}
 .remote #remote{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px}
+#remote>*{flex:none}.remote #remote{justify-content:safe center}
 #remote h2{font:34px/1.05 "Berkshire Swash",Georgia,serif;margin:0}
 #big{width:min(64vw,270px);aspect-ratio:1;border-radius:50%;background:#6d2a20;box-shadow:0 0 0 8px #f6c65b,0 18px 50px #000a;padding:0;display:grid;place-items:center}
 #big svg{width:58%;height:66%;transform-origin:50% 6%}#big:active{transform:scale(.96)}
@@ -76,6 +82,9 @@ label{display:flex;align-items:center;gap:8px}input{accent-color:var(--gold);wid
 #bigt{font-size:20px;font-weight:700;margin:0}
 #link{margin:0;max-width:34ch;min-height:2.8em}
 #remote div{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+#insth{margin:0;max-width:34ch}#inst{background:var(--gold);color:#3a1708;font-weight:700}
+#more{font-size:15px;color:#dcc6a8}#more summary{min-height:44px;display:grid;place-items:center;cursor:pointer;list-style:none;text-decoration:underline;text-underline-offset:4px}#more summary::-webkit-details-marker{display:none}
+#link2{display:grid;gap:8px;margin-top:14px;justify-items:center}#link2 input{width:min(300px,100%);font:16px system-ui;color:var(--ink);background:#2c1712;border:1px solid #7a5038;border-radius:12px;padding:0 12px}
 </style>
 <section id="remote" aria-label="Dálkový zvonek">
 <h2>Tajný zvoneček</h2>
@@ -84,7 +93,13 @@ label{display:flex;align-items:center;gap:8px}input{accent-color:var(--gold);wid
 <p id="link" role="status">Připojuji se ke krbu…</p>
 <select id="delay" aria-label="Zazvonit u krbu s odkladem"><option value="0">Zazvonit později…</option><option value="1">za 1 minutu</option><option value="3">za 3 minuty</option><option value="5">za 5 minut</option><option value="10">za 10 minut</option><option value="15">za 15 minut</option><option value="30">za 30 minut</option><option value="60">za hodinu</option></select>
 <button id="cancel" hidden>Zrušit odklad</button>
-<div><button id="rcar" aria-pressed="false">Koledy</button><button id="rhide" hidden>Schovat dárky</button><button id="show">Zobrazit krb tady</button></div>
+<div><button id="rcar" aria-pressed="false">Koledy</button><button id="rhide" hidden>Schovat dárky</button></div>
+<button id="inst" hidden>Nainstalovat do mobilu</button>
+<p id="insth" role="status" hidden></p>
+<details id="more"><summary>Další možnosti</summary>
+<div><button id="show">Zobrazit krb v mobilu</button></div>
+<form id="link2" hidden><label for="code">Propojit pomocí odkazu z televize</label><input id="code" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://…#zvonek-…"><button>Propojit</button></form>
+</details>
 </section>
 
 <script>
@@ -115,6 +130,7 @@ const SONGS=[
 {
 const $=i=>document.getElementById(i),B=document.body,still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const store=(k,v)=>{try{if(v===undefined)return localStorage.getItem('krb-'+k);localStorage.setItem('krb-'+k,v)}catch{return null}};
+const inClaude=!!window.claude?.use;
 let ringing=false,gifts=0,giftsOn=false,remote=false;
 
 /* ---------- obraz: vrstvy světla z 3D renderu se sčítají a oheň je rozkmitává ---------- */
@@ -248,14 +264,27 @@ addEventListener('keydown',e=>{if(remote||e.repeat||e.ctrlKey||e.metaKey||e.altK
 
 /* ---------- zvonek z mobilu ---------- */
 let rm=null,hearth=null,dead=false,nocode=false;
-const inClaude=!!window.claude?.use;
+
 function share(){if(rm)rm.presence(remote?{role:'remote',ringing:null,carols:null,gifts:null,sound:null,at:null}:{role:'fire',ringing,carols:carolOn,gifts:giftsOn,at:at||null,sound:!!A&&A.state==='running'}).catch(()=>{})}
 function paint(){const p=hearth?.presence||{},on=!!hearth;$('big').classList.toggle('on',on&&p.ringing===true);$('big').setAttribute('aria-label',p.ringing===true?'Ztišit zvoneček':'Zazvonit u krbu');$('bigt').textContent=on&&p.ringing===true?'Ztišit':'Zazvonit';$('rcar').setAttribute('aria-pressed',p.carols===true);$('rhide').hidden=p.gifts!==true;const w=typeof p.at==='number'&&p.at>Date.now()?new Date(p.at).toLocaleTimeString('cs-CZ',{hour:'numeric',minute:'2-digit'}):'';$('cancel').hidden=!w;$('delay').disabled=!on;
- $('link').textContent=nocode?'Na televizi pohněte myší, zvolte Propojit mobil a naskenujte kód.':dead?'Spojení s krbem tu není dostupné. Otevřete stránku přihlášení pod stejným účtem.':!rm?'Připojuji se ke krbu…':!rm.connected()?'Spojení vypadlo, zkouším to znovu…':!on?'Krb teď nikde neběží. Otevřete tuhle stránku na velké obrazovce.':p.sound!==true?'Krb je připojený, ale nemá zapnutý zvuk. Klikněte jednou na jeho obrazovku.':p.ringing===true?'U krbu právě zvoní.':w?'Zvoneček sám zazvoní v '+w+'.':'Krb je připojený, stačí zazvonit.'}
+ $('link').textContent=nocode?'Zvoneček zatím není propojený. Na televizi pohněte myší, zvolte Propojit mobil a naskenujte kód.':dead?'Spojení s krbem tu není dostupné. Otevřete stránku přihlášení pod stejným účtem.':!rm?'Připojuji se ke krbu…':want>Date.now()?'Spojuji se, hned zazvoním…':!rm.connected()?'Spojení vypadlo, zkouším to znovu…':!on?'Krb teď nikde neběží. Otevřete tuhle stránku na velké obrazovce.':p.sound!==true?'Krb je připojený, ale nemá zapnutý zvuk. Klikněte jednou na jeho obrazovku.':p.ringing===true?'U krbu právě zvoní.':w?'Zvoneček sám zazvoní v '+w+'.':'Krb je připojený, stačí zazvonit.'}
 function send(k,d){if(!rm||!rm.connected())return paint();rm.emit(k,d).catch(()=>{$('link').textContent='Zvonit může jen ten, kdo smí stránku upravovat.'})}
-$('big').onclick=()=>send('bell',{on:hearth?.presence.ringing!==true});$('rcar').onclick=()=>send('carols',{on:hearth?.presence.carols!==true});$('rhide').onclick=()=>send('gifts',{on:false});$('cancel').onclick=()=>send('plan',{min:0});$('delay').onchange=e=>{const min=+e.target.value;e.target.value='0';if(min)send('plan',{min})};
+let want=0;const flush=()=>{if(want&&Date.now()>want)want=0;if(want&&rm?.connected()&&hearth){want=0;send('bell',{on:true})}};
+$('big').onclick=()=>{if(rm&&!nocode&&!dead&&!(rm.connected()&&hearth)){want=Date.now()+12000;setTimeout(()=>{flush();paint()},12100);return paint()}send('bell',{on:hearth?.presence.ringing!==true})};$('rcar').onclick=()=>send('carols',{on:hearth?.presence.carols!==true});$('rhide').onclick=()=>send('gifts',{on:false});$('cancel').onclick=()=>send('plan',{min:0});$('delay').onchange=e=>{const min=+e.target.value;e.target.value='0';if(min)send('plan',{min})};
 function mode(r){remote=r;B.classList.toggle('remote',r);if(r){hush();if(A)A.suspend();video?.pause()}else{start();if(A)A.resume();video?.play().catch(()=>{})}share();paint()}
-$('show').onclick=()=>{location.hash='krb';mode(false);audio()};
+$('show').onclick=()=>{location.hash='krb';$('back').hidden=false;mode(false);audio()};
+$('back').onclick=()=>{$('back').hidden=true;location.hash='zvonek';mode(true)};
+// instalace zvonečku jako aplikace (jen mimo Claude)
+const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),installed=matchMedia('(display-mode:standalone)').matches||navigator.standalone===true;let ask=null;
+if(!inClaude){const add=(rel,href)=>{const l=document.createElement('link');l.rel=rel;l.href=href;document.head.append(l)};add('apple-touch-icon','icon-180.png');add('icon','icon-192.png');
+ // iPhone si uloží přímo adresu s kódem, proto tam manifest s pevnou adresou není
+ if(!ios)add('manifest','manifest.webmanifest');
+ $('link2').hidden=false;$('inst').hidden=installed;navigator.storage?.persist?.().catch(()=>{})}
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e});
+addEventListener('appinstalled',()=>{$('inst').hidden=true;$('insth').hidden=false;$('insth').textContent='Hotovo, zvoneček najdete mezi aplikacemi.'});
+$('inst').onclick=async()=>{const h=$('insth');if(ask){const p=ask;ask=null;p.prompt();await p.userChoice.catch(()=>{});return}
+ h.hidden=false;h.textContent=ios?'V Safari klepněte na Sdílet a zvolte Přidat na plochu.':'Otevřete nabídku prohlížeče (⋮) a zvolte Přidat na plochu nebo Instalovat aplikaci.'};
+$('link2').onsubmit=e=>{e.preventDefault();const m=$('code').value.match(/([a-f0-9]{32})\s*$/i);if(!m){$('link').textContent='V odkazu chybí kód. Zkopírujte ho z televize celý.';return}store('code',m[1].toLowerCase());location.hash='zvonek-'+m[1].toLowerCase();location.reload()};
 const pick=()=>location.hash.startsWith('#zvonek')||(location.hash!=='#krb'&&matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<520);
 addEventListener('hashchange',()=>{if(!inClaude&&/^#zvonek-/.test(location.hash)&&location.hash.slice(8)!==store('code'))return location.reload();mode(pick())});
 press();mode(pick());
@@ -263,7 +292,7 @@ press();mode(pick());
 const load=u=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=no;document.head.append(s)});
 async function outside(){const h=location.hash.match(/^#zvonek-([a-z0-9]{20,64})$/);let code=h?h[1]:store('code');
  if(!code){if(remote){nocode=true;return null}code=[...crypto.getRandomValues(new Uint8Array(16))].map(b=>b.toString(16).padStart(2,'0')).join('')}
- store('code',code);await load('mqtt.min.js');await load('net.js');
+ store('code',code);await load('mqtt.min.js');await load('net.js?v=2');
  $('pair').hidden=false;$('pair').onclick=async()=>{if(!window.qrcode)await load('qrcode.js');const u=location.href.split('#')[0]+'#zvonek-'+code,q=qrcode(0,'M');q.addData(u);q.make();$('qrs').innerHTML=q.createSvgTag({cellSize:6,margin:0,scalable:true});$('qra').textContent=u;$('qra').href=u;$('qr').showModal()};
  $('qrx').onclick=()=>$('qr').close();
  return window.krbNet(code,window.KRB_BROKERS)}
@@ -273,8 +302,8 @@ async function outside(){const h=location.hash.match(/^#zvonek-([a-z0-9]{20,64})
  rm.on('carols',m=>{if(!remote&&!m.sameTab)setCarols(m.data?.on===true)},end);
  rm.on('gifts',m=>{if(!remote&&!m.sameTab&&m.data?.on===false)hideGifts()},end);
  rm.on('plan',m=>{const n=m.data?.min;if(!remote&&!m.sameTab&&Number.isFinite(n)&&n>=0&&n<=60)plan(n?Date.now()+n*60000:0)},end);
- rm.onPeers(c=>{hearth=c.peers.filter(p=>!p.sameTab&&p.presence.role==='fire').sort((a,b)=>(b.presence.sound===true)-(a.presence.sound===true))[0]||null;paint()},end);
- rm.onConnection(()=>paint(),end);share();paint()})();
+ rm.onPeers(c=>{hearth=c.peers.filter(p=>!p.sameTab&&p.presence.role==='fire').sort((a,b)=>(b.presence.sound===true)-(a.presence.sound===true))[0]||null;flush();paint()},end);
+ rm.onConnection(()=>{flush();paint()},end);share();paint()})();
 window.__krb={crackles,build,get fireG(){return fireG}};
 }
 </script>
